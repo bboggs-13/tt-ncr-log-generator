@@ -175,7 +175,9 @@ class CaptionFontTests(unittest.TestCase):
             if span["text"].strip()
             and span["bbox"][1] > 300 and span["bbox"][3] < 345
         }
-        self.assertEqual(fonts, {"LiberationSans", "LiberationSans-Bold"})
+        # PyMuPDF reports the name as "LiberationSans-Bold" or "Liberation Sans Bold" by version
+        names = {f.replace(" ", "").replace("-", "").replace("Regular", "") for f in fonts}
+        self.assertEqual(names, {"LiberationSans", "LiberationSansBold"})
         photo_edge = page.get_pixmap(clip=fitz.Rect(100, 313, 101, 315), matrix=fitz.Matrix(4, 4))
         self.assertLess(photo_edge.pixel(1, 1)[0], 235)  # still photo-gray, not painted white
 
