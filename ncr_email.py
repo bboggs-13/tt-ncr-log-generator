@@ -32,6 +32,7 @@ _NOISE = re.compile(
     r"^(###issue\d+###|NOTICE: THIS SPECIAL INSPECTION REPORT|THAT IS PRIVILEGED, CONFIDENTIAL|"
     r"IMMEDIATELY BY EMAIL OR TELEPHONE|TT Project No:|Inspection Date:|Report Date:|"
     r"Special Inspection Report #\d+|Page \d+ of \d+|Curtain Wall Inspection Report|Document Number\s*[–-])")
+_TAG = re.compile(r"^###issue\d+###")
 _INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"), None)
 
 DETAIL_LABELS = ["TT Inspector", "Contractor", "Status", "Subject", "Description",
@@ -110,6 +111,7 @@ def _lines(pdf_bytes: bytes) -> tuple[list[str], str]:
     for page in doc:
         for line in page.get_text().splitlines():
             line = line.translate(_INVISIBLE).replace("\u00a0", " ").strip()
+            line = _TAG.sub("", line).strip()      # PlanRadar tag glued to a heading
             if line and not _NOISE.match(line):
                 out.append(line)
     return out, first.translate(_INVISIBLE)
