@@ -848,6 +848,13 @@ def render_captions():
                 if any(orders[g.key] != g.jobs for g in groups):
                     ordered_pdf, export_jobs, _order_notes = reorder_photos(pdf_bytes, jobs, orders, groups)
                     ss.cap_order_note = " ".join(_order_notes)
+                ss.cap_align_note = ""
+                try:                    # headings pushed off the margin by a hidden PlanRadar tag
+                    import heading_align as _ha
+                    _aligned = _ha.align_headings(ordered_pdf)
+                    ordered_pdf, ss.cap_align_note = _aligned.pdf, _aligned.note()
+                except Exception:  # noqa: BLE001 - alignment is a clean-up; never block the export
+                    pass
                 ss.cap_font = caption_font_for(ordered_pdf, export_jobs, report_no)
                 ss.cap_stats = {}
                 source = ordered_pdf
@@ -897,6 +904,8 @@ def render_captions():
                        f"unchanged. Caption prefixes are bold. Engine {_ce.ENGINE_VERSION}")
         if ss.get("cap_order_note"):
             st.caption(ss.cap_order_note)
+        if ss.get("cap_align_note"):
+            st.caption(ss.cap_align_note)
         if ss.get("cap_box_count"):
             st.caption(f"Grey boxes added to {ss.cap_box_count} subsection(s).")
         _spacing = ss.get("cap_spacing_notes") or []
