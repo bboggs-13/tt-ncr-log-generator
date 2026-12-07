@@ -997,7 +997,9 @@ def _text_units(page: fitz.Page):
         elif bt is not None and op in (b"T*", b"'", b'"'):
             tlm = fitz.Matrix(1, 0, 0, 1, 0, -leading) * tlm
         if bt is not None and op in (b"Tj", b"TJ", b"'", b'"'):
-            bt["baselines"].append(fitz.Point(0, 0).transform(tlm * bt["ctm"] * to_page).y)
+            _origin = fitz.Point(0, 0).transform(tlm * bt["ctm"] * to_page)
+            bt["baselines"].append(_origin.y)
+            bt.setdefault("xs", []).append(_origin.x)
         if op == b"ET" and bt is not None:
             bt["end"] = end
             bt["names"] = names | {n for n in re.findall(rb"/([^\s/\[\]()<>{}%]+)", bt["prefix"])}
